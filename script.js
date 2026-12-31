@@ -1,67 +1,57 @@
 "use strict";
 
 /* ------------------------------------------------------------------
-   YAHAN SE SHABD BADLO
-   Link ke options:
-     ?to=Naam      naam aasmaan mein likha aata hai
-     &from=Naam    aakhir mein bhejne wale ka naam
-     &q=0          sawaal band
-     &v=2          SPECIAL wali lines, aur share button chhup jaata hai
+   YAHAN SE SAB BADLO
 ------------------------------------------------------------------- */
+const OWNER = "Harshit";
+
+// Google Apps Script ka Web App URL yahan daalo (google-sheet.gs dekho).
+// Khaali rahega to site chalegi, par entries save nahi hongi.
+const SHEET_URL = "";
+
 const TEXT = {
+  hi: "Hi {naam}",
   start: "Screen par ungli rakho, aur hatana mat",
   holding: "Poora 2026 tumhari ungli par hai",
   early: "Itni jaldi nahi. Thoda aur pakdo",
   ready: "Ab jaane do",
-  general: [
-    "Jo 2026 mein reh gaya, use wahin rehne do",
-    "Jo log apne lagte hain, unhe saath le chalo",
-    "Aur jaise ho, waise hi rehna",
-    "2027 tumhara hai, aasmaan chhoo lo",
+  wish: "Happy New Year, {naam}",
+  lines: [
+    "May your year be an ocean of love and endless good days",
+    "Carry forward your dreams and your best people",
+    "I'd love to enter 2027 with limited people. You are a part of it 😁",
   ],
-  special: [
-    "2026 mein kai din bilkul aam se the",
-    "Jis din tumse baat hui, wo nahi the",
-    "2027 mein thodi aur baatein karein?",
-  ],
+  thanks: "Bas itna hi. 2027 mein milte hain",
 };
-const LINE_SECONDS = 4.2;
 
-/* ------------------------------------------------------------------
-   SAWAAL
-   OWNER     tumhara naam. {naam} ki jagah yahi aata hai.
-   WHATSAPP  tumhara number, jaise "919876543210". Khaali chhodoge to
-             jawab dene wala khud chunega ki WhatsApp par kise bhejna hai.
-             Dhyan rahe: yahan likha number public repo mein sabko dikhega.
-   joke      is option ko chuna nahi ja sakta, bas ye jawab deta hai.
-------------------------------------------------------------------- */
-const OWNER = "Harshit";
-const WHATSAPP = "";
-const QUESTIONS = {
-  general: [
-    { q: "2026 mein {naam} ne kitna pareshan kiya?", options: ["Bilkul nahi, sharif hai", "Thoda bahut chalta hai", "Had se zyada", "{naam} kaun?"], joke: "Achha? Phir se socho" },
-    { q: "2027 mein {naam} ke saath kya karna hai?", options: ["Chai aur lambi gappein", "Ek trip, bina plan ke", "Purana udhaar vasool", "Bas door se namaste"] },
-    { q: "{naam} tumhara kaun lagta hai?", write: "dost, dushman, ya kuch aur" },
-  ],
-  special: [
-    { q: "{naam} ka message aaye to pehle kya hota hai?", options: ["Turant reply", "Pehle thodi si smile", "Aaram se dekhti hoon", "{naam} kaun?"], joke: "Achha? Phir se socho" },
-    { q: "2027 mein {naam} ke saath kya karna hai?", options: ["Chai par milna", "Raat bhar baatein", "Kahin ghoomne jaana", "Sochna padega"] },
-    { q: "{naam} tumhara kaun lagta hai?", write: "sach sach likhna" },
-  ],
-};
+const QUESTIONS = [
+  { q: "2026 mein {owner} ne kitna pareshan kiya?", options: ["Bilkul nahi, sharif hai", "Thoda bahut chalta hai", "Had se zyada", "{owner} kaun?"], joke: "Achha? Phir se socho" }, // aakhri option sirf mazaak hai
+  { q: "2027 mein {owner} ke saath kya karna hai?", options: ["Chai aur lambi gappein", "Ek trip, bina plan ke", "Purana udhaar vasool", "Bas door se namaste"] },
+];
+
+/* Kuch naamon par alag se crackers aur emoji.
+   Repo public hota hai, isliye yahan naam nahi, unke code rakhe hain.
+   Naya naam jodna ho: site kholo, browser console mein nameCode("Naam")
+   chalao, aur jo number aaye use list mein daal do.
+   Uppercase, lowercase, space aur dohre akshar apne aap sambhal jaate hain. */
+const SPECIAL = [2047157726, 827391495, 357765258, 2516680795, 3573592584];
+const SPECIAL_EMOJI = "😉";
+const LINE_SECONDS = 4.6;
+
+const plainName = (n) => n.normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{M}]/gu, "").replace(/(.)\1+/gu, "$1");
+function nameCode(n) {
+  let h = 2166136261;
+  for (const c of "ny27" + plainName(n)) h = Math.imul(h ^ c.codePointAt(0), 16777619);
+  return h >>> 0;
+}
+const isSpecial = (n) => [n, ...n.split(/\s+/)].some((w) => plainName(w) && SPECIAL.includes(nameCode(w)));
 
 /* ---------- Setup ---------- */
 const $ = (id) => document.getElementById(id);
 const canvas = $("sky");
-const params = new URLSearchParams(location.search);
 const clean = (s, n) => [...(s || "").replace(/\s+/g, " ").trim()].slice(0, n).join("");
-const toName = clean(params.get("to"), 14);
-const fromName = clean(params.get("from"), 24);
-const special = params.get("v") === "2";
-// Koi aur apne naam se aage bheje to sawaal uske baare mein honge, aur jawab OWNER ko nahi jaayega
-const asker = fromName || OWNER;
-const isOwner = asker.toLowerCase().startsWith(OWNER.toLowerCase());
-const quizOn = params.get("q") !== "0";
+let fullName = "", firstName = "", special = false;
+const fillIn = (t) => t.replaceAll("{naam}", firstName).replaceAll("{owner}", OWNER);
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 const rand = (a = 1, b) => (b === undefined ? Math.random() * a : a + Math.random() * (b - a));
@@ -80,7 +70,7 @@ const PALETTES = [
 
 let W = 0, H = 0, skyH = 0, scale = 1;
 let clock = 0;
-let mode = "idle"; // idle, charge, ready, comet, hush, burst, free
+let mode = "gate"; // gate, idle, charge, ready, comet, hush, burst, free
 let modeAt = 0;
 let charge = 0, dawn = 0, flash = 0, shake = 0;
 let word = "2026";
@@ -342,7 +332,7 @@ function ripple(x, y, w = 1) {
 
 /* Shabd ko bindiyon mein todo */
 const sampler = document.createElement("canvas");
-function shape(text) {
+function shape(text, middle = 0.53) {
   const ctx = sampler.getContext("2d", { willReadFrequently: true });
   const boxW = Math.min(W * 0.86, 900), boxH = skyH * 0.74;
   sampler.width = Math.ceil(boxW);
@@ -369,7 +359,7 @@ function shape(text) {
       (on(x - 1, y) && on(x + 1, y) && on(x, y - 1) && on(x, y + 1) ? inside : edge).push(x, y);
     }
   }
-  const ox = (W - boxW) / 2, oy = skyH * 0.53 - boxH / 2;
+  const ox = (W - boxW) / 2, oy = skyH * middle - boxH / 2;
   T.forEach((p, i) => {
     // kinaare par zyada kan, taaki akshar saaf dikhe
     const list = i % 5 < 3 && edge.length ? edge : inside.length ? inside : edge;
@@ -580,7 +570,7 @@ function explode() {
   setMode("burst");
   charge = 0;
   tint(WARM);
-  word = toName || "2027";
+  word = firstName;
   shape(word);
   const R = Math.max(W, H) * 1.05;
   for (const p of T) {
@@ -600,22 +590,17 @@ function explode() {
   buzz([90, 40, 160]);
   for (let i = 0; i < 6; i++) after(0.5 + i * 0.32, () => launch(rand(W * 0.12, W * 0.88), rand(H * 0.1, skyH * 0.6)));
 
-  let t = 2.4;
-  if (toName) {
-    after(t + 2.6, () => {
-      word = "2027";
-      shape(word);
-      for (const p of T) { p.vx += rand(-260, 260); p.vy += rand(-260, 260); }
-      bell(NOTES[5]); bell(NOTES[7], 0.07, 0.12);
-    });
-    after(t, () => say("Happy New Year, " + toName));
-    t += 5.2;
-  } else {
-    after(t, () => say("Happy New Year"));
-    t += 3.6;
-  }
+  if (special) after(1.9, party);
+  after(2.4, () => say(fillIn(TEXT.wish)));
+  after(5, () => {
+    word = "2027";
+    shape(word);
+    for (const p of T) { p.vx += rand(-260, 260); p.vy += rand(-260, 260); }
+    bell(NOTES[5]); bell(NOTES[7], 0.07, 0.12);
+  });
+  const t = 7.4;
   after(3, () => setMode("free"));
-  const lines = special ? TEXT.special : TEXT.general;
+  const lines = TEXT.lines;
   lines.forEach((l, i) => after(t + i * LINE_SECONDS, () => {
     say(l);
     bell(NOTES[(i * 2 + 1) % 6], 0.06);
@@ -626,22 +611,110 @@ function explode() {
 function finale() {
   launch(W / 2, skyH * 0.36, "heart");
   after(1.4, () => {
-    if (fromName) { $("sign").textContent = fromName; $("sign").hidden = false; }
+    $("sign").hidden = false;
     $("actions").hidden = false;
   });
 }
 
+/* Special naam: dono side se crackers, neeche se emoji */
+function party() {
+  const side = (left) => {
+    const x = left ? -4 : W + 4, y = skyH * rand(0.62, 0.92), dir = left ? 1 : -1;
+    const pal = PALETTES[Math.random() * PALETTES.length | 0];
+    for (let i = 0; i < 120; i++) {
+      const a = rand(0.35, 1.35), v = rand(180, 1) + rand(120, Math.min(760, W * 1.5));
+      spark(x, y, Math.cos(a) * v * dir, -Math.sin(a) * v * 1.15, pal[i % 2], rand(1, 2.1), rand(2.4, 4.4), 1.5, 150);
+    }
+    flash = Math.max(flash, calm ? 0.02 : 0.12);
+    thump(0.22);
+    buzz(25);
+  };
+  for (let i = 0; i < 8; i++) after(i * 0.36, () => side(i % 2 === 0));
+  const count = calm ? 4 : 18;
+  for (let i = 0; i < count; i++) after(i * 0.17, () => floatEmoji());
+}
+
+function floatEmoji() {
+  const e = document.createElement("span");
+  e.className = "fly";
+  e.textContent = SPECIAL_EMOJI;
+  e.style.left = rand(4, 88) + "%";
+  e.style.fontSize = rand(1.4, 2.7) + "rem";
+  $("stage").append(e);
+  const sway = rand(18, 46) * (Math.random() < 0.5 ? -1 : 1), up = H + 90;
+  const at = (q, x, r, o) => ({ offset: q, opacity: o, transform: `translate(${x}px, ${-up * q}px) rotate(${r}deg)` });
+  e.animate([at(0, 0, 0, 1), at(0.25, sway, 14, 1), at(0.5, -sway, -14, 1), at(0.75, sway, 12, 1), at(1, 0, 0, 0)],
+    { duration: rand(3200, 5200), easing: "linear" }).onfinish = () => e.remove();
+}
+
+/* ---------- Google Sheet mein save ---------- */
+const visit = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+let sending = Promise.resolve();
+function save(data) {
+  if (!SHEET_URL) { console.warn("SHEET_URL khaali hai, entry save nahi hui"); return; }
+  const body = JSON.stringify({ id: visit, ...data });
+  sending = sending.then(async () => { // ek ke baad ek, taaki row ka kram na bigde
+    for (let i = 0; i < 4; i++) {
+      try {
+        const res = await fetch(SHEET_URL, { method: "POST", body, keepalive: true });
+        if (res.ok) return;
+      } catch (e) { /* network gaya, dobara koshish */ }
+      await new Promise((ok) => setTimeout(ok, 1200 * 2 ** i));
+    }
+    console.warn("Entry save nahi ho paayi");
+  });
+}
+
+/* ---------- Shuruaat: aap kaun? ---------- */
+const GATE_Y = 0.36; // naam thoda upar, taaki keyboard khulne par bhi dikhe
+function gateShape() {
+  word = clean($("who").value, 20) || "?";
+  if (gl) shape(word, GATE_Y);
+}
+$("who").addEventListener("input", (e) => {
+  if (mode !== "gate") return;
+  gateShape();
+  if (!e.isComposing) bell(NOTES[Math.min(9, $("who").value.length)], 0.05);
+});
+$("who").addEventListener("pointerdown", wakeAudio);
+$("gate").addEventListener("submit", (e) => {
+  e.preventDefault();
+  if (mode !== "gate") return;
+  fullName = clean($("who").value, 20);
+  if (!plainName(fullName)) {
+    $("who").value = "";
+    $("who").placeholder = "Pehle naam to batao";
+    gateShape();
+    $("who").focus();
+    return;
+  }
+  wakeAudio();
+  firstName = fullName.split(" ")[0];
+  firstName = firstName[0].toUpperCase() + firstName.slice(1).toLowerCase();
+  special = isSpecial(fullName);
+  save({ name: fullName });
+  $("who").blur();
+  $("gate").hidden = true;
+  if (!gl) { if (special) for (let i = 0; i < 18; i++) setTimeout(floatEmoji, i * 170); plain(); return; }
+  setMode("hello");
+  word = firstName;
+  shape(word);
+  tint(WARM);
+  say(fillIn(TEXT.hi) + (special ? " " + SPECIAL_EMOJI : ""));
+  bell(NOTES[4]); bell(NOTES[7], 0.08, 0.14);
+  if (special) party();
+  after(special ? 5 : 2.2, begin);
+});
+
 /* ---------- Sawaal ---------- */
-const named = (s) => s.replaceAll("{naam}", asker);
-const quiz = special ? QUESTIONS.special : QUESTIONS.general;
+const named = fillIn;
+const quiz = QUESTIONS;
 let answers = [], at = 0;
 
 function resetActions() {
   answers = [];
-  $("ask").textContent = named(`{naam} ke ${quiz.length} sawaal`);
-  $("ask").hidden = !quizOn;
-  $("tell").hidden = true;
-  $("share").hidden = quizOn || special;
+  $("ask").textContent = named(`{owner} ke ${quiz.length} sawaal`);
+  $("ask").hidden = false;
 }
 
 function cheer() { // har jawab par, sheet ke upar wale aasmaan mein
@@ -653,8 +726,6 @@ function showQuestion() {
   const item = quiz[at];
   $("q-count").textContent = `Sawaal ${at + 1} / ${quiz.length}`;
   $("q-text").textContent = named(item.q);
-  $("q-write").hidden = !item.write;
-  $("q-options").hidden = !!item.write;
   $("q-options").replaceChildren(...(item.options || []).map((label, i, all) => {
     const b = document.createElement("button");
     b.type = "button";
@@ -681,37 +752,18 @@ function showQuestion() {
     });
     return b;
   }));
-  if (item.write) {
-    $("q-input").value = "";
-    $("q-input").placeholder = named(item.write);
-  }
   $("q-text").focus({ preventScroll: true });
 }
 
 function finishQuiz() {
-  const last = answers[answers.length - 1];
   $("quiz").close();
-  // jo likha, wahi taaron se ban jaata hai
-  word = last;
-  if (gl) {
-    shape(word);
-    for (const p of T) { p.vx += rand(-420, 420); p.vy += rand(-420, 420); }
-    flash = Math.max(flash, calm ? 0.05 : 0.45);
-    for (let i = 0; i < 5; i++) after(0.2 + i * 0.35, () => launch(rand(W * 0.1, W * 0.9), rand(H * 0.08, H * 0.26)));
-    after(2.1, () => launch(W / 2, skyH * 0.3, "heart"));
-  } else $("fallback").textContent = last;
-  thump(0.5);
+  save({ name: fullName, answers });
+  for (let i = 0; i < 6; i++) after(0.1 + i * 0.3, () => launch(rand(W * 0.1, W * 0.9), rand(H * 0.08, H * 0.4)));
+  after(1.9, () => launch(W / 2, skyH * 0.36, "heart"));
   [2, 4, 5, 7, 9].forEach((n, i) => bell(NOTES[n], 0.07, 0.15 + i * 0.12));
   buzz([60, 40, 120]);
-  say("Lo, aasmaan mein likh diya");
-
-  const body = [`Happy New Year ${asker}!`, ...quiz.map((item, i) => `${named(item.q)}\n*${answers[i]}*`)].join("\n\n");
-  let number = isOwner ? WHATSAPP.replace(/\D/g, "") : "";
-  if (number.length === 10) number = "91" + number;
-  $("tell").href = `https://wa.me/${number}?text=${encodeURIComponent(body)}`;
-  $("tell").textContent = `${asker} ko batao`;
-  $("tell").hidden = false;
-  $("ask").hidden = $("share").hidden = true;
+  say(fillIn(TEXT.thanks));
+  $("ask").hidden = true;
 }
 
 $("ask").addEventListener("click", () => {
@@ -721,21 +773,12 @@ $("ask").addEventListener("click", () => {
   showQuestion();
 });
 $("q-close").addEventListener("click", () => $("quiz").close());
-$("q-form").addEventListener("submit", (e) => {
-  e.preventDefault();
-  if (!quiz[at] || !quiz[at].write) return;
-  const text = clean($("q-input").value, 20);
-  if (!text) { $("q-input").focus(); return; }
-  answers[at++] = text;
-  if (at < quiz.length) showQuestion(); else finishQuiz();
-});
-$("tell").addEventListener("click", () => { if (!special) $("share").hidden = false; $("tell").hidden = !special; });
-
-// keyboard khule to sheet uske upar rahe
+// keyboard khule to naam wala box uske upar rahe
 if (window.visualViewport) {
   const lift = () => {
     const v = window.visualViewport, gap = Math.max(0, innerHeight - v.height - v.offsetTop);
-    for (const d of document.querySelectorAll(".sheet")) d.style.marginBottom = gap > 60 ? gap + "px" : "";
+    const box = $("gate"), room = $("stage").offsetHeight - box.offsetTop - box.offsetHeight;
+    box.style.transform = gap > 60 ? `translateY(${-Math.max(0, gap - room + 12)}px)` : "";
   };
   visualViewport.addEventListener("resize", lift);
   visualViewport.addEventListener("scroll", lift);
@@ -835,7 +878,7 @@ function step(dt) {
   } else if (mode === "hush") {
     charge = Math.max(0.05, 0.6 - age * 2.2); // dhamake se pehle ek pal ki khamoshi
     if (age > 0.28) explode();
-  } else if (mode === "free" && !$("sheet").open && !$("quiz").open && Math.random() < dt * 0.3) {
+  } else if (mode === "free" && !$("quiz").open && Math.random() < dt * 0.3) {
     launch(rand(W * 0.1, W * 0.9), rand(H * 0.08, skyH * 0.5));
   }
 
@@ -997,7 +1040,7 @@ function resize() {
   if (!gl) return;
   scale = Math.min(window.devicePixelRatio || 1, 1.75);
   buildTargets();
-  shape(word);
+  if (mode === "gate") gateShape(); else shape(word);
 }
 
 /* ---------- Buttons ---------- */
@@ -1008,48 +1051,15 @@ $("sound").addEventListener("click", () => {
   if (audio.out) audio.out.gain.value = audio.on ? 0.8 : 0;
 });
 $("again").addEventListener("click", () => {
-  if (gl) begin(); else location.reload();
+  if (gl) begin(); else { $("actions").hidden = true; plain(); }
 });
-$("share").addEventListener("click", () => {
-  $("status").textContent = "";
-  $("sheet").showModal();
-});
-$("close").addEventListener("click", () => $("sheet").close());
-$("form").addEventListener("submit", async (e) => {
-  e.preventDefault();
-  const url = new URL(location.pathname, location.href);
-  const to = clean($("to").value, 14), from = clean($("from").value, 24);
-  if (to) url.searchParams.set("to", to);
-  if (from) url.searchParams.set("from", from);
-  else url.searchParams.set("q", "0"); // naam nahi to sawaal bhi nahi
-  const text = (to ? to + ", ye" : "Ye") + " tumhare liye hai. Kholo, aur ungli screen par rakho.";
-  if (navigator.share) {
-    try {
-      await navigator.share({ text, url: url.href });
-      $("sheet").close();
-      return;
-    } catch (err) {
-      if (err.name === "AbortError") return;
-    }
-  }
-  try {
-    await navigator.clipboard.writeText(text + " " + url.href);
-    $("status").textContent = "Link copy ho gaya. Ab WhatsApp par paste karo.";
-  } catch (err) {
-    $("status").textContent = "Ye link copy karo: " + url.href;
-  }
-});
-
 /* ---------- Shuru ---------- */
 function plain() {
-  gl = null;
-  document.documentElement.classList.add("flat");
-  $("fallback").hidden = false;
-  say("Happy New Year" + (toName ? ", " + toName : ""));
-  const lines = special ? TEXT.special : TEXT.general;
+  say(fillIn(TEXT.wish));
+  const lines = TEXT.lines;
   lines.forEach((l, i) => setTimeout(() => say(l), 3500 + i * LINE_SECONDS * 1000));
   setTimeout(() => {
-    if (fromName) { $("sign").textContent = fromName; $("sign").hidden = false; }
+    $("sign").hidden = false;
     resetActions();
     $("actions").hidden = false;
   }, 3500 + lines.length * LINE_SECONDS * 1000);
@@ -1059,11 +1069,20 @@ async function start() {
   try {
     await Promise.race([document.fonts.load("100px Yeseva", "2026"), new Promise((r) => setTimeout(r, 2500))]);
   } catch (e) { /* Georgia chal jaayega */ }
-  if (!initGL()) { plain(); return; }
+  $("sign").textContent = OWNER;
+  $("notice").textContent = fillIn("Naam aur jawab {owner} ko dikhenge");
+  $("notice").hidden = !SHEET_URL;
+  $("gate").hidden = false;
+  if (!initGL()) { // WebGL nahi hai to saada version
+    gl = null;
+    document.documentElement.classList.add("flat");
+    $("fallback").hidden = false;
+    return;
+  }
   resize();
   tint(ICE, true);
-  begin();
-  // roshniyan paani se uth kar 2026 banati hain
+  gateShape();
+  // roshniyan paani se uth kar aasmaan mein jaati hain
   for (const p of T) { p.x = rand(W); p.y = skyH + rand(-10, 20); p.vy = rand(-260, 0); }
   finger.x = W / 2;
   finger.y = skyH * 0.8;

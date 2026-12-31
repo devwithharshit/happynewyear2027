@@ -55,6 +55,7 @@ html, body {
 #actions > * { padding-inline: 1.1rem; }
 #words {
   position: absolute;
+  z-index: 1; /* shabd emoji ke upar rahein */
   inset: 72% 0 0;
   padding: 0 1.75rem calc(1.25rem + env(safe-area-inset-bottom));
   display: flex;
@@ -90,7 +91,7 @@ html, body {
 }
 @keyframes arrive { from { opacity: 0; } }
 
-button, :where(a.main) {
+button {
   min-height: 3rem;
   padding: .35rem 1.25rem 0.2rem;
   border: 0;
@@ -101,14 +102,42 @@ button, :where(a.main) {
   cursor: pointer;
   touch-action: manipulation;
 }
-button:focus-visible, a.main:focus-visible { outline: 3px solid var(--milk); outline-offset: 3px; }
-button:active, a.main:active { transform: scale(.96); }
+button:focus-visible { outline: 3px solid var(--milk); outline-offset: 3px; }
+button:active { transform: scale(.96); }
 
-#tell { justify-content: center; text-align: center; }
-a.main { display: inline-flex; align-items: center; text-decoration: none; }
 .main { background: var(--peach); color: #3a1645; }
 #actions { margin-inline: -1rem; }
 #again { white-space: nowrap; flex: none; box-shadow: inset 0 0 0 1.5px rgb(255 244 234 / .5); }
+
+/* Pehla sawaal: aap kaun? */
+#gate {
+  position: absolute;
+  inset: auto 0 calc(2.5rem + env(safe-area-inset-bottom));
+  width: min(100% - 2.5rem, 25rem);
+  margin: auto;
+  text-align: center;
+  transition: transform .25s;
+}
+#gate label { display: block; margin-bottom: .8rem; font: 400 1.9rem/1.1 "Yeseva", Georgia, serif; text-shadow: 0 0 22px rgb(20 10 50 / .9); }
+#gate .row { display: flex; gap: .4rem; padding: .35rem; border-radius: 2rem; background: var(--milk); }
+#gate .row:focus-within { box-shadow: 0 0 0 3px var(--rose); }
+#who {
+  flex: 1;
+  min-width: 0;
+  padding: .3rem .4rem .15rem 1.1rem;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: #2a1747;
+  font: 600 1.2rem/1.3 "Anek", system-ui, sans-serif;
+  user-select: text;
+  -webkit-user-select: text;
+}
+#who::placeholder { color: #6f5686; font-weight: 400; opacity: 1; }
+#gate .main { background: #5b2a86; color: var(--milk); }
+#notice { margin-top: .7rem; font-size: .95rem; opacity: .85; }
+
+.fly { position: absolute; top: 100%; line-height: 1; pointer-events: none; }
 
 #sound {
   position: absolute;
@@ -132,29 +161,13 @@ a.main { display: inline-flex; align-items: center; text-decoration: none; }
   background: var(--milk);
   color: #2a1747;
 }
-#sheet::backdrop { background: rgb(11 16 56 / .6); }
 #quiz::backdrop { background: rgb(11 16 56 / .12); } /* peeche aatishbaazi dikhti rahe */
-.sheet form { display: grid; gap: 1rem; }
+.sheet .body { display: grid; gap: 1rem; }
 .sheet h2 { font: 400 1.7rem/1.1 "Yeseva", Georgia, serif; }
-#form label { font-weight: 600; }
-#form label span { font-weight: 400; opacity: .75; }
-.sheet input {
-  display: block;
-  width: 100%;
-  margin-top: .3rem;
-  padding: .75rem .9rem .6rem;
-  border: 1.5px solid #a58cb4;
-  border-radius: .75rem;
-  background: #fff;
-  color: inherit;
-  font: inherit;
-}
-.sheet input:focus { outline: 3px solid var(--rose); border-color: transparent; }
-.sheet .main { background: #5b2a86; color: var(--milk); }
 .sheet .quiet { color: inherit; }
 .sheet h2 { text-wrap: balance; outline: none; }
 #q-count { margin-bottom: -.6rem; color: #6f5686; }
-#q-options, #q-write { display: grid; gap: .6rem; }
+#q-options { display: grid; gap: .6rem; }
 #q-options button {
   min-height: 3.1rem;
   border-radius: .9rem;
@@ -165,9 +178,7 @@ a.main { display: inline-flex; align-items: center; text-decoration: none; }
 }
 #q-options button.picked { background: #5b2a86; color: var(--milk); }
 #q-options button.nope { animation: nope .4s; background: #ffd2a6; }
-#q-write input { font-size: 1.35rem; margin: 0; }
 @keyframes nope { 20%, 60% { transform: translateX(-9px); } 40%, 80% { transform: translateX(9px); } }
-#status { min-height: 1.4em; text-align: center; overflow-wrap: anywhere; user-select: text; }
 
 /* WebGL na chale to bhi wish dikhe */
 .flat #stage { background: linear-gradient(var(--night), var(--violet) 40%, #b9558f 68%, var(--night) 72%); }
@@ -183,6 +194,11 @@ a.main { display: inline-flex; align-items: center; text-decoration: none; }
 
 @media (min-aspect-ratio: 1/1) {
   #fallback { font-size: 30vh; }
+}
+@media (max-height: 700px) {
+  #words { inset-block-start: 71%; padding-bottom: calc(.9rem + env(safe-area-inset-bottom)); }
+  #line { font-size: 1.32rem; }
+  #sign { margin-top: .15rem; }
 }
 @media (max-height: 520px) {
   #line { font-size: 1.35rem; }

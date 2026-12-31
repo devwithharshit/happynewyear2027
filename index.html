@@ -4,13 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Happy New Year 2027</title>
-  <meta name="description" content="Kholo, aur ungli screen par rakho.">
+  <meta name="description" content="Kholo, aur apna naam likho.">
   <meta name="theme-color" content="#0b1038">
 
   <!-- WhatsApp preview: neeche USERNAME aur REPO ko apne GitHub ke hisaab se badlo -->
   <meta property="og:type" content="website">
   <meta property="og:title" content="Happy New Year 2027">
-  <meta property="og:description" content="Kholo, aur ungli screen par rakho.">
+  <meta property="og:description" content="Kholo, aur apna naam likho.">
   <meta property="og:image" content="https://USERNAME.github.io/REPO/og.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -31,11 +31,18 @@
       <p id="sign" hidden></p>
       <div id="actions" hidden>
         <button id="ask" class="main" type="button"></button>
-        <a id="tell" class="main" target="_blank" rel="noopener" hidden></a>
-        <button id="share" class="main" type="button" hidden>Kisi ko bhejo</button>
         <button id="again" type="button">Phir se</button>
       </div>
     </div>
+
+    <form id="gate" hidden>
+      <label for="who">Aap kaun?</label>
+      <div class="row">
+        <input id="who" type="text" maxlength="20" placeholder="Apna naam likho" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="go">
+        <button class="main" type="submit">Aage</button>
+      </div>
+      <p id="notice"></p>
+    </form>
 
     <button id="sound" type="button" aria-pressed="true" aria-label="Awaaz">
       <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -47,31 +54,12 @@
   </main>
 
   <dialog id="quiz" class="sheet" aria-labelledby="q-text">
-    <form id="q-form">
+    <div class="body">
       <p id="q-count"></p>
       <h2 id="q-text" tabindex="-1"></h2>
       <div id="q-options"></div>
-      <div id="q-write" hidden>
-        <input id="q-input" type="text" maxlength="20" autocomplete="off" enterkeyhint="done" aria-labelledby="q-text">
-        <button class="main" type="submit">Aasmaan mein likho</button>
-      </div>
       <button id="q-close" class="quiet" type="button">Rehne do</button>
-    </form>
-  </dialog>
-
-  <dialog id="sheet" class="sheet" aria-labelledby="sheet-title">
-    <form id="form">
-      <h2 id="sheet-title">Kisi apne ko bhejo</h2>
-      <label>Unka naam <span>aasmaan mein likha aayega</span>
-        <input id="to" type="text" maxlength="14" autocomplete="off">
-      </label>
-      <label>Tumhara naam
-        <input id="from" type="text" maxlength="24" autocomplete="off">
-      </label>
-      <button class="main" type="submit">Link bhejo</button>
-      <button id="close" class="quiet" type="button">Rehne do</button>
-      <p id="status" role="status"></p>
-    </form>
+    </div>
   </dialog>
 
   <script src="script.js"></script>
