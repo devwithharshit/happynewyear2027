@@ -178,6 +178,48 @@ button:active { transform: scale(.96); }
 }
 #q-options button.picked { background: #5b2a86; color: var(--milk); }
 #q-options button.nope { animation: nope .4s; background: #ffd2a6; }
+.sheet .main { background: #5b2a86; color: var(--milk); }
+#q-rate, #q-write { display: grid; gap: .8rem; }
+#q-score { font: 400 1.5rem/1 "Yeseva", Georgia, serif; text-align: center; color: #6f5686; }
+#q-number { font-size: 4.6rem; color: #5b2a86; }
+#q-mood { text-align: center; min-height: 1.4em; }
+#q-range {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 2.75rem;
+  margin: 0;
+  background: none;
+  touch-action: none;
+  cursor: pointer;
+  --track: linear-gradient(90deg, #ff8fae, #5b2a86) 0 0 / calc(var(--fill, .44) * (100% - 2.25rem) + 1.1rem) 100% no-repeat #ecd3dd;
+}
+#q-range::-webkit-slider-runnable-track { height: .7rem; border-radius: 1rem; background: var(--track); }
+#q-range::-moz-range-track { height: .7rem; border-radius: 1rem; background: var(--track); }
+#q-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 2.25rem;
+  height: 2.25rem;
+  margin-top: -.78rem;
+  border: 4px solid #5b2a86;
+  border-radius: 50%;
+  background: #ffd2a6;
+}
+#q-range::-moz-range-thumb { box-sizing: border-box; width: 2.25rem; height: 2.25rem; border: 4px solid #5b2a86; border-radius: 50%; background: #ffd2a6; }
+#q-range:focus-visible { outline: 3px solid var(--rose); outline-offset: 2px; border-radius: 1rem; }
+#q-input {
+  width: 100%;
+  padding: .85rem 1rem .7rem;
+  border: 1.5px solid #a58cb4;
+  border-radius: .9rem;
+  background: #fff;
+  color: inherit;
+  font: 500 1.1rem/1.3 "Anek", system-ui, sans-serif;
+  user-select: text;
+  -webkit-user-select: text;
+}
+#q-input::placeholder { color: #6f5686; opacity: 1; }
+#q-input:focus { outline: 3px solid var(--rose); border-color: transparent; }
 @keyframes nope { 20%, 60% { transform: translateX(-9px); } 40%, 80% { transform: translateX(9px); } }
 
 /* WebGL na chale to bhi wish dikhe */

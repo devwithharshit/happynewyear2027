@@ -26,7 +26,8 @@ const TEXT = {
 
 const QUESTIONS = [
   { q: "2026 mein {owner} ne kitna pareshan kiya?", options: ["Bilkul nahi, sharif hai", "Thoda bahut chalta hai", "Had se zyada", "{owner} kaun?"], joke: "Achha? Phir se socho" }, // aakhri option sirf mazaak hai
-  { q: "2027 mein {owner} ke saath kya karna hai?", options: ["Chai aur lambi gappein", "Ek trip, bina plan ke", "Purana udhaar vasool", "Bas door se namaste"] },
+  { q: "{owner} ko kitna rate karoge?", slider: ["Itna bura bhi nahi hoon", "Dil toot gaya", "Chalo, 3 to mile", "Sudhar jaunga", "Beech mein latka diya", "Theek thaak", "Achha lag raha hai", "Arre waah", "Bas ek kam kyun?", "Pasand achhi hai aapki"] },
+  { q: "2027 mein {owner} ke saath kya karoge?", write: "jaise: chaand par Maggi banayenge" },
 ];
 
 /* Kuch naamon par alag se crackers aur emoji.
@@ -726,7 +727,29 @@ function showQuestion() {
   const item = quiz[at];
   $("q-count").textContent = `Sawaal ${at + 1} / ${quiz.length}`;
   $("q-text").textContent = named(item.q);
-  $("q-options").replaceChildren(...(item.options || []).map((label, i, all) => {
+  $("q-options").hidden = !item.options;
+  $("q-rate").hidden = !item.slider;
+  $("q-write").hidden = !item.write;
+  if (item.options) showOptions(item);
+  if (item.slider) { $("q-range").value = 5; showRating(); }
+  if (item.write) { $("q-input").value = ""; $("q-input").placeholder = named(item.write); }
+  $("q-text").focus({ preventScroll: true });
+}
+
+function answer(value) {
+  if (answers[at]) return;
+  answers[at] = value;
+  cheer();
+  const now = at;
+  setTimeout(() => {
+    if (!$("quiz").open || at !== now) return;
+    at++;
+    if (at < quiz.length) showQuestion(); else finishQuiz();
+  }, 650);
+}
+
+function showOptions(item) {
+  $("q-options").replaceChildren(...item.options.map((label, i, all) => {
     const b = document.createElement("button");
     b.type = "button";
     b.textContent = named(label);
@@ -740,24 +763,42 @@ function showQuestion() {
         return;
       }
       if (answers[at]) return;
-      answers[at] = b.textContent;
       b.classList.add("picked");
-      cheer();
-      const now = at;
-      setTimeout(() => {
-        if (!$("quiz").open || at !== now) return;
-        at++;
-        if (at < quiz.length) showQuestion(); else finishQuiz();
-      }, 650);
+      answer(b.textContent);
     });
     return b;
   }));
-  $("q-text").focus({ preventScroll: true });
 }
+
+function showRating() {
+  const n = +$("q-range").value;
+  $("q-number").textContent = n;
+  $("q-mood").textContent = named(quiz[at].slider[n - 1]);
+  $("q-range").style.setProperty("--fill", (n - 1) / 9);
+}
+$("q-range").addEventListener("input", () => {
+  showRating();
+  bell(NOTES[$("q-range").value - 1], 0.06);
+  buzz(8);
+});
+$("q-lock").addEventListener("click", () => {
+  if (answers[at]) return;
+  const n = +$("q-range").value;
+  answer(n + "/10");
+  for (let i = 1; i < n / 2; i++) after(i * 0.18, () => launch(rand(W * 0.1, W * 0.9), rand(H * 0.08, H * 0.26)));
+});
+$("q-write").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const text = clean($("q-input").value, 60);
+  if (!text) { $("q-input").focus(); return; }
+  $("q-input").blur();
+  answer(text);
+});
 
 function finishQuiz() {
   $("quiz").close();
-  save({ name: fullName, answers });
+  // Sheet mein jawab ke do khaane hain: rating aur aakhri jawab ek saath jaate hain
+  save({ name: fullName, answers: [answers[0], `Rating ${answers[1]} | ${answers[2]}`] });
   for (let i = 0; i < 6; i++) after(0.1 + i * 0.3, () => launch(rand(W * 0.1, W * 0.9), rand(H * 0.08, H * 0.4)));
   after(1.9, () => launch(W / 2, skyH * 0.36, "heart"));
   [2, 4, 5, 7, 9].forEach((n, i) => bell(NOTES[n], 0.07, 0.15 + i * 0.12));
@@ -778,6 +819,7 @@ if (window.visualViewport) {
   const lift = () => {
     const v = window.visualViewport, gap = Math.max(0, innerHeight - v.height - v.offsetTop);
     const box = $("gate"), room = $("stage").offsetHeight - box.offsetTop - box.offsetHeight;
+    $("quiz").style.marginBottom = gap > 60 ? gap + "px" : "";
     box.style.transform = gap > 60 ? `translateY(${-Math.max(0, gap - room + 12)}px)` : "";
   };
   visualViewport.addEventListener("resize", lift);
