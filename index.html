@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="hi-Latn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Happy New Year 2027</title>
+  <meta name="description" content="Kholo, aur ungli screen par rakho.">
+  <meta name="theme-color" content="#0b1038">
+
+  <!-- WhatsApp preview: neeche USERNAME aur REPO ko apne GitHub ke hisaab se badlo -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Happy New Year 2027">
+  <meta property="og:description" content="Kholo, aur ungli screen par rakho.">
+  <meta property="og:image" content="https://USERNAME.github.io/REPO/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232b2268'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23ffd9a0'/%3E%3C/svg%3E">
+  <link rel="preload" href="yeseva.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main id="stage">
+    <canvas id="sky" tabindex="0" role="button" aria-label="2026 ko pakad kar rakho, phir chhod do"></canvas>
+
+    <p id="fallback" hidden>2027</p>
+
+    <div id="words">
+      <p id="line" aria-live="polite"></p>
+      <p id="sign" hidden></p>
+      <div id="actions" hidden>
+        <button id="ask" class="main" type="button"></button>
+        <a id="tell" class="main" target="_blank" rel="noopener" hidden></a>
+        <button id="share" class="main" type="button" hidden>Kisi ko bhejo</button>
+        <button id="again" type="button">Phir se</button>
+      </div>
+    </div>
+
+    <button id="sound" type="button" aria-pressed="true" aria-label="Awaaz">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M4 9.5v5h3.5L12 18.5v-13L7.500 9.500z"/>
+        <path class="on" d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11"/>
+        <path class="off" d="M16 9.500l5 5M21 9.500l-5 5"/>
+      </svg>
+    </button>
+  </main>
+
+  <dialog id="quiz" class="sheet" aria-labelledby="q-text">
+    <form id="q-form">
+      <p id="q-count"></p>
+      <h2 id="q-text" tabindex="-1"></h2>
+      <div id="q-options"></div>
+      <div id="q-write" hidden>
+        <input id="q-input" type="text" maxlength="20" autocomplete="off" enterkeyhint="done" aria-labelledby="q-text">
+        <button class="main" type="submit">Aasmaan mein likho</button>
+      </div>
+      <button id="q-close" class="quiet" type="button">Rehne do</button>
+    </form>
+  </dialog>
+
+  <dialog id="sheet" class="sheet" aria-labelledby="sheet-title">
+    <form id="form">
+      <h2 id="sheet-title">Kisi apne ko bhejo</h2>
+      <label>Unka naam <span>aasmaan mein likha aayega</span>
+        <input id="to" type="text" maxlength="14" autocomplete="off">
+      </label>
+      <label>Tumhara naam
+        <input id="from" type="text" maxlength="24" autocomplete="off">
+      </label>
+      <button class="main" type="submit">Link bhejo</button>
+      <button id="close" class="quiet" type="button">Rehne do</button>
+      <p id="status" role="status"></p>
+    </form>
+  </dialog>
+
+  <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,193 @@
+@font-face {
+  font-family: "Yeseva";
+  src: url("yeseva.woff2") format("woff2");
+  font-display: block;
+}
+@font-face {
+  font-family: "Anek";
+  src: url("anek.woff2") format("woff2");
+  font-weight: 100 800;
+  font-display: swap;
+}
+
+:root {
+  --night: #0b1038;
+  --violet: #2b2268;
+  --rose: #ff8fae;
+  --peach: #ffd2a6;
+  --milk: #fff4ea;
+}
+
+* { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+
+html, body {
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+  background: var(--night);
+  color: var(--milk);
+  font: 500 1.0625rem/1.4 "Anek", system-ui, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#stage {
+  position: fixed;
+  inset: 0 0 auto;
+  height: 100vh;
+  height: 100svh;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+#sky {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: pointer;
+  outline: none;
+}
+#sky:focus-visible { box-shadow: inset 0 0 0 3px var(--peach); }
+
+/* Shabd paani ke upar aate hain, 2027 ke neeche */
+#actions > * { padding-inline: 1.1rem; }
+#words {
+  position: absolute;
+  inset: 72% 0 0;
+  padding: 0 1.75rem calc(1.25rem + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  pointer-events: none;
+}
+
+#line {
+  max-width: 17em;
+  font: 400 clamp(1.45rem, 6.6vw, 2.2rem)/1.22 "Yeseva", Georgia, serif;
+  text-wrap: balance;
+  text-shadow: 0 1px 3px rgb(20 10 50 / .8), 0 0 22px rgb(20 10 50 / .9);
+  opacity: 0;
+  filter: blur(8px);
+  transition: opacity .55s, filter .55s;
+}
+#line.show { opacity: 1; filter: none; }
+
+#sign {
+  margin-top: .5rem;
+  font-size: 1.125rem;
+  color: var(--peach);
+}
+
+#actions {
+  display: flex;
+  gap: .75rem;
+  margin-top: auto;
+  pointer-events: auto;
+  animation: arrive .8s both;
+}
+@keyframes arrive { from { opacity: 0; } }
+
+button, :where(a.main) {
+  min-height: 3rem;
+  padding: .35rem 1.25rem 0.2rem;
+  border: 0;
+  border-radius: 1.5rem;
+  background: none;
+  color: var(--milk);
+  font: 600 1.0625rem/1 "Anek", system-ui, sans-serif;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+button:focus-visible, a.main:focus-visible { outline: 3px solid var(--milk); outline-offset: 3px; }
+button:active, a.main:active { transform: scale(.96); }
+
+#tell { justify-content: center; text-align: center; }
+a.main { display: inline-flex; align-items: center; text-decoration: none; }
+.main { background: var(--peach); color: #3a1645; }
+#actions { margin-inline: -1rem; }
+#again { white-space: nowrap; flex: none; box-shadow: inset 0 0 0 1.5px rgb(255 244 234 / .5); }
+
+#sound {
+  position: absolute;
+  top: calc(.5rem + env(safe-area-inset-top));
+  right: .5rem;
+  width: 3rem;
+  padding: .75rem;
+  opacity: .75;
+}
+#sound svg { display: block; width: 1.5rem; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+#sound[aria-pressed="true"] .off,
+#sound[aria-pressed="false"] .on { display: none; }
+
+.sheet {
+  width: min(100%, 27rem);
+  max-width: none;
+  margin: auto auto 0;
+  padding: 1.75rem 1.5rem calc(1.25rem + env(safe-area-inset-bottom));
+  border: 0;
+  border-radius: 1.75rem 1.75rem 0 0;
+  background: var(--milk);
+  color: #2a1747;
+}
+#sheet::backdrop { background: rgb(11 16 56 / .6); }
+#quiz::backdrop { background: rgb(11 16 56 / .12); } /* peeche aatishbaazi dikhti rahe */
+.sheet form { display: grid; gap: 1rem; }
+.sheet h2 { font: 400 1.7rem/1.1 "Yeseva", Georgia, serif; }
+#form label { font-weight: 600; }
+#form label span { font-weight: 400; opacity: .75; }
+.sheet input {
+  display: block;
+  width: 100%;
+  margin-top: .3rem;
+  padding: .75rem .9rem .6rem;
+  border: 1.5px solid #a58cb4;
+  border-radius: .75rem;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+}
+.sheet input:focus { outline: 3px solid var(--rose); border-color: transparent; }
+.sheet .main { background: #5b2a86; color: var(--milk); }
+.sheet .quiet { color: inherit; }
+.sheet h2 { text-wrap: balance; outline: none; }
+#q-count { margin-bottom: -.6rem; color: #6f5686; }
+#q-options, #q-write { display: grid; gap: .6rem; }
+#q-options button {
+  min-height: 3.1rem;
+  border-radius: .9rem;
+  background: #f3dfe6;
+  color: inherit;
+  text-align: left;
+  line-height: 1.2;
+}
+#q-options button.picked { background: #5b2a86; color: var(--milk); }
+#q-options button.nope { animation: nope .4s; background: #ffd2a6; }
+#q-write input { font-size: 1.35rem; margin: 0; }
+@keyframes nope { 20%, 60% { transform: translateX(-9px); } 40%, 80% { transform: translateX(9px); } }
+#status { min-height: 1.4em; text-align: center; overflow-wrap: anywhere; user-select: text; }
+
+/* WebGL na chale to bhi wish dikhe */
+.flat #stage { background: linear-gradient(var(--night), var(--violet) 40%, #b9558f 68%, var(--night) 72%); }
+.flat #sky { position: absolute; }
+#fallback {
+  position: absolute;
+  inset: 22% 0 auto;
+  text-align: center;
+  font: 400 30vw/1 "Yeseva", Georgia, serif;
+  color: var(--peach);
+  pointer-events: none;
+}
+
+@media (min-aspect-ratio: 1/1) {
+  #fallback { font-size: 30vh; }
+}
+@media (max-height: 520px) {
+  #line { font-size: 1.35rem; }
+  #words { inset-block-start: 68%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #line { filter: none; }
+}
