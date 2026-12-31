@@ -7,7 +7,7 @@ const OWNER = "Harshit";
 
 // Google Apps Script ka Web App URL yahan daalo (google-sheet.gs dekho).
 // Khaali rahega to site chalegi, par entries save nahi hongi.
-const SHEET_URL = "https://script.google.com/macros/s/AKfycbxc9EYQjwIPQ6YLdooN5TWsxx8-D6FWSuoW1jJodE2-JxuWzIBhXR130GTs5Bddmb2_Ug/exec";
+const SHEET_URL = "https://script.google.com/macros/s/AKfycbxr2WflQlqGoUHtGKz_t4Uz-MST50RT5tmLdOZ3vHWGDY8ceCu5sTuHfF9NkiDre-CP/exec";
 
 const TEXT = {
   hi: "Hi {naam}",
